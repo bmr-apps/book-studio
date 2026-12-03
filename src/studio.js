@@ -189,8 +189,15 @@ function mount(host, opts) {
   function updateTocName() {
     const c = current();
     if (!c) return;
-    const li = $(`#toc-list .toc-item.on .toc-name`);
-    if (li) li.textContent = c.title || '제목 없는 단원';
+    const row = $(`#toc-list .toc-item.on`);
+    if (!row) return;
+    const name = row.querySelector('.toc-name');
+    if (name) name.textContent = c.title || '제목 없는 단원';
+    const sub = row.querySelector('.toc-sub');
+    if (sub) {
+      const cmt = state.counts.get(c.id);
+      sub.innerHTML = `${unitOf(c.status)}${cmt?.open ? ` · 메모 ${cmt.open}` : ''}`;
+    }
   }
 
   function updateCount() {
