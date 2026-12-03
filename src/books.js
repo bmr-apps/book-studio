@@ -171,7 +171,7 @@ export async function deleteComment(id) {
 /** 새 책에 넣을 빈 단원 뼈대 (고정 뼈대: 도입 질문 → 개념 → 활동지 → 교사 팁) */
 export const CHAPTER_TEMPLATE = `## 도입 질문
 
-:::question
+:::질문
 이 단원을 열며 학생에게 던질 질문을 적어 보세요.
 :::
 
