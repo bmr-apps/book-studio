@@ -100,23 +100,41 @@ export function parseBlocks(src, opts = {}) {
       continue;
     }
 
-    // 목록
+    // 목록 (들여쓴 줄은 앞 항목의 하위 목록으로)
     if (/^([-*+]|\d{1,2}[.)])\s+/.test(t)) {
       const ordered = /^\d/.test(t);
       const items = [];
       while (i < lines.length) {
-        const lt = lines[i].trim();
+        const rawLine = lines[i];
+        const lt = rawLine.trim();
         if (!lt) {
           if (i + 1 < lines.length && /^([-*+]|\d{1,2}[.)])\s+/.test(lines[i + 1].trim())) { i++; continue; }
           break;
         }
+        const indent = rawLine.length - rawLine.trimStart().length;
         const mm = /^([-*+]|\d{1,2}[.)])\s+(.*)$/.exec(lt);
-        if (mm) { items.push(mm[2]); i++; }
-        else if (/^\s{2,}\S/.test(lines[i]) && items.length) { items[items.length - 1] += ' ' + lt; i++; }
-        else break;
+        if (mm && indent >= 2 && items.length) {
+          const last = items[items.length - 1];
+          last.subs.push({ text: mm[2], ordered: /^\d/.test(lt) });
+          i++;
+          continue;
+        }
+        if (mm) {
+          items.push({ text: mm[2], ordered: /^\d/.test(lt), subs: [] });
+          i++;
+          continue;
+        }
+        if (indent >= 2 && items.length) { items[items.length - 1].text += ' ' + lt; i++; continue; }
+        break;
       }
       const tag = ordered ? 'ol' : 'ul';
-      push(tag, `<${tag}>${items.map((x) => `<li>${inline(x)}</li>`).join('')}</${tag}>`);
+      const li = (it) => {
+        const sub = it.subs.length
+          ? `<${it.subs[0].ordered ? 'ol' : 'ul'} class="sub">${it.subs.map((s) => `<li>${inline(s.text)}</li>`).join('')}</${it.subs[0].ordered ? 'ol' : 'ul'}>`
+          : '';
+        return `<li>${inline(it.text)}${sub}</li>`;
+      };
+      push(tag, `<${tag}>${items.map(li).join('')}</${tag}>`);
       continue;
     }
 

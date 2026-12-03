@@ -448,6 +448,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pg-body h2 { font-size: 1.5em; margin: 5mm 0 2.6mm; }
 .pg-body ul, .pg-body ol { margin: 0 0 3mm; padding-left: 5.5mm; }
 .pg-body li { margin-bottom: 1.1mm; line-height: 1.68; }
+.pg-body ul.sub, .pg-body ol.sub { margin: .8mm 0 .8mm 0; padding-left: 4.5mm; }
+.pg-body ul.sub li, .pg-body ol.sub li { margin-bottom: .4mm; font-size: .97em; }
 .pg-body strong { font-weight: 900; }
 .pg-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: #f1eee5; padding: 0 .6mm; }
 .pg-body blockquote {

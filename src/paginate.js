@@ -149,6 +149,10 @@ function setNum(page, n) {
   const el = page.querySelector('.pg-num');
   if (el) el.textContent = String(n);
 }
+function setOrg(page, org) {
+  const el = page.querySelector('.pg-org');
+  if (el) el.textContent = org || '별무리교육연구소';
+}
 function setRuns(page, left, right) {
   const l = page.querySelector('.pg-run-l');
   const r = page.querySelector('.pg-run-r');
@@ -180,8 +184,8 @@ export function buildBookPages(book, chapters) {
       front = tocPages.length;
     }
 
-    tocPages.forEach((p, i) => { setNum(p, i + 1); setRuns(p, book.title || '', '목차'); });
-    bodyPages.forEach((p, i) => { setNum(p, front + i + 1); setRuns(p, book.title || '', p.dataset.chapterTitle || ''); });
+    tocPages.forEach((p, i) => { setNum(p, i + 1); setOrg(p, book.author); setRuns(p, book.title || '', '목차'); });
+    bodyPages.forEach((p, i) => { setNum(p, front + i + 1); setOrg(p, book.author); setRuns(p, book.title || '', p.dataset.chapterTitle || ''); });
 
     return {
       pages: [cover, ...tocPages, ...bodyPages],
@@ -231,9 +235,12 @@ export function printBook(book, chapters) {
   const built = buildBookPages(book, chapters);
   root.replaceChildren(...built.pages);
   setPageSize(book.format);
+  const oldTitle = document.title;
+  document.title = book.title || oldTitle;
   document.body.classList.add('printing');
   const done = () => {
     document.body.classList.remove('printing');
+    document.title = oldTitle;
     document.removeEventListener('afterprint', done);
     setTimeout(() => { if (!document.body.classList.contains('printing')) root.replaceChildren(); }, 400);
   };
