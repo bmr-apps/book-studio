@@ -11,6 +11,7 @@ import { askHubAi, checkHubAuth, healthJson, type HubUser } from './lib/hub.ts';
 
 const FN = 'book-studio-fn';
 const SCHEMA = 'book_studio';
+const APP_SLUG = 'book-studio';
 const PREFIX = 'BOOK_STUDIO_';
 const ORIGINS = ['https://apps.bmrschool.net', 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173', 'http://127.0.0.1:4173'];
 
@@ -35,6 +36,7 @@ const route = (req: Request) => {
   return (i < 0 ? '/' : p.slice(i + FN.length + 1)).replace(/\/+$/, '') || '/';
 };
 const clip = (v: unknown, max: number) => String(typeof v === 'string' ? v : '').trim().slice(0, max);
+const bearerOf = (req: Request) => /^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization') ?? '')?.[1]?.trim() ?? '';
 
 // ---------------------------------------------------------------- 프롬프트
 // 고정 뼈대: 도입 질문 → 핵심 개념 → 학생 활동지 → 교사 팁/평가
@@ -146,14 +148,34 @@ Deno.serve(async (req) => {
         prompt = `교재 정보\n- 과목·영역: ${subject || '(정하지 않음)'}\n- 대상: ${target || '(정하지 않음)'}\n- 단원 제목(있으면): ${title || '(정하지 않음)'}\n- 주제: ${topic}\n\n교사의 수업 메모·자료:\n${notes || '(없음 — 주제에 맞게 구성해도 된다)'}\n\n위 뼈대로 이 단원 원고를 써 줘.`;
       }
 
+      const ask = { system, prompt, max_tokens: 3200, temperature: mode === 'polish' ? 0.3 : 0.65 };
+      const userToken = bearerOf(req);
       try {
-        const ai = await askHubAi({ system, prompt, max_tokens: 3200, temperature: mode === 'polish' ? 0.3 : 0.65 });
+        let ai;
+        try {
+          ai = await askHubAi(ask);
+        } catch (e) {
+          // 앱 AI 토큰이 허브에서 인정되지 않을 때, 부른 교사의 로그인 토큰으로 한 번 더 시도한다.
+          // (허브 관리자·이 앱 담당 개발자에게만 통한다. 일반 교사는 앱 토큰이 바로잡혀야 한다.)
+          const m = String((e as Error)?.message ?? e);
+          if (userToken && /AI 토큰|로그인이 필요|401|권한|거절/i.test(m)) {
+            ai = await askHubAi({ ...ask, slug: APP_SLUG }, { authToken: userToken });
+          } else {
+            throw e;
+          }
+        }
         const text = stripFence(ai.text);
         if (!text) return json(req, 502, { error: 'AI가 빈 답을 보냈습니다. 다시 시도해 주세요.' });
         return json(req, 200, { text, model: ai.model, provider: ai.provider, tokens: ai.tokens, mode });
       } catch (e) {
         const msg = String((e as Error)?.message ?? e);
         console.error(FN, 'ai', msg.slice(0, 300));
+        if (/AI 토큰 또는 로그인이 필요/.test(msg)) {
+          return json(req, 503, {
+            error: '앱 AI 토큰이 허브에서 인정되지 않았습니다. 허브 → 내 서비스 → 이 앱 → 개발자 셀프서비스 → 🤖 앱 AI 에서 토큰을 다시 발급한 뒤, 서버 함수를 다시 배포해 주세요.',
+            code: 'ai_token_rejected',
+          });
+        }
         const tokenIssue = /토큰|token|발급|allowlist|허용|한도|quota/i.test(msg);
         return json(req, tokenIssue ? 503 : 502, {
           error: tokenIssue

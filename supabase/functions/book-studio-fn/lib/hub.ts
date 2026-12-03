@@ -110,16 +110,18 @@ export type AskAiInput = {
   temperature?: number;
   /** 'application/json' 이면 JSON 으로 답하게 한다 */
   response_mime_type?: string;
+  /** 앱 주소 이름 (사용자 토큰으로 부를 때 허브가 어느 앱인지 알아야 한다) */
+  slug?: string;
 };
 /**
  * 학교 공용 AI 게이트웨이(hub-ai)에 묻는다. 업체 키는 허브에만 있고, 앱은 이 앱 신분(<PREFIX>AI_TOKEN)만 증명한다.
  * 모델·한도는 허브 관리자 화면(🤖 앱 AI)에서 정합니다. 프롬프트·응답 본문은 기록되지 않는다.
  */
-export async function askHubAi(input: AskAiInput): Promise<{
+export async function askHubAi(input: AskAiInput, opts: { authToken?: string } = {}): Promise<{
   text: string; model: string; provider: string;
   tokens: { input: number; output: number; total: number };
 }> {
-  const { body } = await hubCall('hub-ai', input, { tokenName: 'AI_TOKEN', timeoutMs: 95_000 });
+  const { body } = await hubCall('hub-ai', input, { tokenName: 'AI_TOKEN', timeoutMs: 95_000, token: opts.authToken });
   const usage = (body.usage && typeof body.usage === 'object' ? body.usage : {}) as Record<string, unknown>;
   return {
     text: String(body.text ?? ''),
