@@ -75,13 +75,13 @@ export async function chapterStats() {
   return m;
 }
 
-export async function createChapter(bookId, { title = '새 단원', body = '', summary = null, sort = null } = {}) {
+export async function createChapter(bookId, { title = '새 단원', body = '', summary = null, sort = null, status = 'draft' } = {}) {
   let s = sort;
   if (s == null) {
     const { data } = await supabase.from('chapters').select('sort').eq('book_id', bookId).order('sort', { ascending: false }).limit(1);
     s = (data?.[0]?.sort ?? 0) + 10;
   }
-  const { data, error } = await supabase.from('chapters').insert({ book_id: bookId, title, body, summary, sort: s }).select(CHAP).single();
+  const { data, error } = await supabase.from('chapters').insert({ book_id: bookId, title, body, summary, sort: s, status }).select(CHAP).single();
   if (error) throw fail(error, '단원을 만들지');
   return data;
 }

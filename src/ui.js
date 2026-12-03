@@ -50,16 +50,23 @@ export function openModal({ title, body, wide = false, onClose = null }) {
 /** 확인 창 — true/false */
 export function confirmBox(message, { okText = '확인', danger = false } = {}) {
   return new Promise((resolve) => {
-    const { close } = openModal({
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      m.close();
+      resolve(value);
+    };
+    const m = openModal({
       title: '확인',
       body: `<p class="modal-text">${esc(message)}</p>
         <div class="modal-actions"><button type="button" class="btn" data-x="no">취소</button>
         <button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-x="yes">${esc(okText)}</button></div>`,
-      onClose: () => resolve(false),
+      onClose: () => { if (!done) { done = true; resolve(false); } },
     });
     const root = modalRoot();
-    root.querySelector('[data-x="no"]').addEventListener('click', () => { close(); resolve(false); });
-    root.querySelector('[data-x="yes"]').addEventListener('click', () => { close(); resolve(true); });
+    root.querySelector('[data-x="no"]')?.addEventListener('click', () => finish(false));
+    root.querySelector('[data-x="yes"]')?.addEventListener('click', () => finish(true));
   });
 }
 

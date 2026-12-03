@@ -120,7 +120,7 @@ export async function createSampleBook(me) {
   });
   let sort = 10;
   for (const ch of SAMPLE_CHAPTERS) {
-    await createChapter(book.id, { title: ch.title, summary: ch.summary, body: ch.body, sort });
+    await createChapter(book.id, { title: ch.title, summary: ch.summary, body: ch.body, status: ch.status, sort });
     sort += 10;
   }
   return book;
