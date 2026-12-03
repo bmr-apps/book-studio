@@ -67,7 +67,7 @@ async function route() {
       cleanup = openDemo(app, { me, ctx });
     } else {
       setActiveNav('shelf');
-      await renderShelf(app, { me, ctx });
+      await renderShelf(app, { ...ctx, me });
     }
     window.scrollTo({ top: 0 });
   } catch (err) {
