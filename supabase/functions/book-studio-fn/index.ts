@@ -152,6 +152,7 @@ Deno.serve(async (req) => {
       const userToken = bearerOf(req);
       try {
         let ai;
+        let via = 'app';
         try {
           ai = await askHubAi(ask);
         } catch (e) {
@@ -160,13 +161,14 @@ Deno.serve(async (req) => {
           const m = String((e as Error)?.message ?? e);
           if (userToken && /AI 토큰|로그인이 필요|401|권한|거절/i.test(m)) {
             ai = await askHubAi({ ...ask, slug: APP_SLUG }, { authToken: userToken });
+            via = 'user';
           } else {
             throw e;
           }
         }
         const text = stripFence(ai.text);
         if (!text) return json(req, 502, { error: 'AI가 빈 답을 보냈습니다. 다시 시도해 주세요.' });
-        return json(req, 200, { text, model: ai.model, provider: ai.provider, tokens: ai.tokens, mode });
+        return json(req, 200, { text, model: ai.model, provider: ai.provider, tokens: ai.tokens, mode, via });
       } catch (e) {
         const msg = String((e as Error)?.message ?? e);
         console.error(FN, 'ai', msg.slice(0, 300));

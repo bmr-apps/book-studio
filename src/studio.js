@@ -405,7 +405,9 @@ function mount(host, opts) {
           existing: mode === 'polish' ? bodyEl.value : '',
         });
         textEl.value = r.text || '';
-        m.body.querySelector('#ai-model').textContent = r.model ? `${r.provider} · ${r.model}` : '';
+        const modelEl = m.body.querySelector('#ai-model');
+        modelEl.textContent = r.model ? `${r.provider} · ${r.model}` : '';
+        modelEl.dataset.via = r.via || '';
         out.hidden = false;
         out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } catch (err) {
