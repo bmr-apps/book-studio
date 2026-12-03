@@ -64,7 +64,9 @@ type HubCallBody = Record<string, unknown>;
 /** 허브 함수를 부른다. 앱 토큰(기본: <PREFIX>MAIL_TOKEN)으로 이 앱 신분만 증명한다 */
 async function hubCall(fn: string, body: unknown, opts: { token?: string; timeoutMs?: number; tokenName?: string } = {}): Promise<{ status: number; body: HubCallBody }> {
   if (!SB_URL) throw new Error('SUPABASE_URL 이 없습니다.');
-  const token = opts.token ?? secret('MAIL_TOKEN');
+  const raw = opts.token ?? secret(opts.tokenName ?? 'MAIL_TOKEN');
+  // 비밀값에 따라붙은 공백·따옴표가 있으면 허브가 토큰을 알아보지 못한다 — 한 번 다듬는다
+  const token = raw.trim().replace(/^["']+|["']+$/g, '');
   if (!token) throw new Error(`허브 토큰(${PREFIX}${opts.tokenName ?? 'MAIL_TOKEN'})이 없습니다. 허브 → 개발자 셀프서비스에서 발급하세요.`);
   const r = await fetch(`${SB_URL}/functions/v1/${fn}`, {
     method: 'POST',
