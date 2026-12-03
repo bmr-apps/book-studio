@@ -118,6 +118,8 @@ export async function moveChapter(chapters, index, dir) {
   const tmp = chapters[index];
   chapters[index] = chapters[j];
   chapters[j] = tmp;
+  // 화면에 들고 있는 값도 같이 맞춰 둔다 — 안 그러면 바로 다음 ▲▼가 예전 값으로 계산해 순서가 되돌아가지 않는다
+  if (sa !== sb) { a.sort = sb; b.sort = sa; } else { b.sort = sb + dir; }
   return true;
 }
 
