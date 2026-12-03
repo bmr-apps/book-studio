@@ -87,7 +87,7 @@ function mount(host, opts) {
         </div>
       </div>
       <div class="sb-tags">
-        <span class="chip tiny">${FORMAT_SHORT[book.format] || 'A4'}</span>
+        <span class="chip tiny" id="sb-format">${FORMAT_SHORT[book.format] || 'A4'}</span>
         <span class="chip tiny soft" id="sb-chapters">단원 ${state.chapters.length}</span>
         ${book.is_public ? '<span class="chip tiny yellow">공개</span>' : '<span class="chip tiny soft">학교 안</span>'}
         ${readOnly ? '<span class="chip tiny coral">읽기 전용</span>' : ''}
@@ -152,6 +152,7 @@ function mount(host, opts) {
   </section>`;
 
   const $ = (sel) => host.querySelector(sel);
+  const root = host.querySelector('.studio');
   const titleEl = $('#ch-title');
   const statusEl = $('#ch-status');
   const bodyEl = $('#ch-body');
@@ -473,8 +474,8 @@ function mount(host, opts) {
     toast('마크다운 파일을 내려받았습니다.');
   }
 
-  // ---------------------------------------------------------------- 화면 동작
-  host.addEventListener('click', async (e) => {
+  // 화면 동작 (이 화면(root)에만 건다 — 다시 열어도 옛 화면의 동작이 겹치지 않게)
+  root.addEventListener('click', async (e) => {
     const open = e.target.closest('[data-open]');
     const mv = e.target.closest('[data-mv]');
     const del = e.target.closest('[data-del]');
@@ -570,6 +571,8 @@ function mount(host, opts) {
         onSaved: (saved) => {
           state.book = { ...state.book, ...saved };
           host.querySelector('.sb-title b').textContent = saved.title;
+          const fmtChip = host.querySelector('#sb-format');
+          if (fmtChip) fmtChip.textContent = FORMAT_SHORT[saved.format] || saved.format;
           drawPreview();
           toast('책 정보를 저장했습니다.');
         },
@@ -586,7 +589,7 @@ function mount(host, opts) {
     }
   });
 
-  host.addEventListener('submit', async (e) => {
+  root.addEventListener('submit', async (e) => {
     if (e.target.id !== 'cmt-form') return;
     e.preventDefault();
     const ta = e.target.querySelector('#cmt-body');
