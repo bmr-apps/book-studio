@@ -2,6 +2,7 @@
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './style.css';
 import { applyAppInfo } from './app-info.js';
+import { supabase } from './supabase.js';
 import { loginWithGoogle, logout, onUserChange } from './auth.js';
 import { renderShelf } from './shelf.js';
 import { openStudio, openDemo } from './studio.js';
@@ -103,6 +104,11 @@ window.addEventListener('hashchange', () => { route(); });
 
 async function boot() {
   applyAppInfo(' · BMR APPS').catch(() => {});
+  // 저장된 로그인을 먼저 읽어 '로그인 안 된 화면'이 잠깐 스치는 것을 막는다
+  try {
+    const { data } = await supabase.auth.getSession();
+    me = data?.session?.user ?? null;
+  } catch { me = null; }
   renderWho();
   if (!location.hash) location.hash = '#/';
   await route();
