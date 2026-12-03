@@ -1,0 +1,12 @@
+{
+  "slug": "book-studio",
+  "name": "별무리 교재 스튜디오",
+  "schema": "book_studio",
+  "db_role": "book_studio_dev",
+  "bucket": "book-studio",
+  "function": "book-studio-fn",
+  "secret_prefix": "BOOK_STUDIO_",
+  "supabase_ref": "psupfmarnyxontorftio",
+  "url": "https://apps.bmrschool.net/book-studio/",
+  "template": "bmr-app-templates v2"
+}
