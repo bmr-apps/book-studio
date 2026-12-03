@@ -29,7 +29,8 @@ const overflow = (body) => body.scrollHeight > body.clientHeight + 1;
 const lastHeading = (body) => {
   const last = body.lastElementChild;
   if (!last || !last.classList.contains('blk')) return null;
-  return /^blk-h[2-4]$/.test(last.className) ? last : null;
+  // 블록의 class 는 'blk blk-h3' 처럼 두 개라서, 마지막 class 만 보고 판단하면 안 된다.
+  return [...last.classList].some((c) => /^blk-h[2-4]$/.test(c)) ? last : null;
 };
 
 function makeHost() {
