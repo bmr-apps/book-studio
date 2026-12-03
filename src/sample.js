@@ -19,7 +19,7 @@ export const SAMPLE_CHAPTERS = [
     status: 'done',
     body: `## 도입 질문
 
-:::question
+:::질문
 아침에 세수한 물은 어디로 갔을까요? 우리 학교 앞 도랑은 비가 오면 왜 갑자기 불어날까요?
 :::
 
@@ -61,7 +61,7 @@ export const SAMPLE_CHAPTERS = [
     status: 'review',
     body: `## 도입 질문
 
-:::question
+:::질문
 "우리 마을은 조용하다"는 말을 숫자로 바꾸면 어떻게 될까요? 무엇을 세어야 그 말이 증명될까요?
 :::
 
@@ -113,7 +113,7 @@ export const SAMPLE_CHAPTERS = [
     status: 'draft',
     body: `## 도입 질문
 
-:::question
+:::질문
 우리 마을에서 한 가지만 바꿀 수 있다면 무엇을 바꾸고 싶나요? 그 변화가 필요한 까닭을 누구에게 어떻게 말하겠나요?
 :::
 
